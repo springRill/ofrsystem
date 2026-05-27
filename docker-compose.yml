@@ -1,0 +1,118 @@
+
+services:
+
+  # https://hub.docker.com/_/postgres
+  postgres_service:
+    image: postgres:18.4
+    restart: always
+    container_name: postgres_container
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: pstgusr
+      POSTGRES_PASSWORD: pstgpswd
+      POSTGRES_DB: pstg_ofrs
+    volumes:
+      - pstg-data:/var/lib/postgresql
+
+  # https://hub.docker.com/hardened-images/catalog/dhi/kafka
+  kafka_service:
+    image: dhi.io/kafka:4.2-native
+    container_name: kafka_container
+    ports:
+      - "29092:29092"
+    environment:
+      KAFKA_NODE_ID: 1
+#      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092
+#      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_LISTENERS:
+        EXTERNAL://:29092,
+        INTERNAL://:9092,
+        CONTROLLER://:9093
+#      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka_service:9092
+      KAFKA_ADVERTISED_LISTENERS:
+        INTERNAL://kafka_service:9092,
+        EXTERNAL://localhost:29092
+#      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP:
+        EXTERNAL:PLAINTEXT,
+        INTERNAL:PLAINTEXT,
+        CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka_service:9093
+
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+      KAFKA_PROCESS_ROLES: broker,controller
+    volumes:
+      - kfk-data:/opt/kafka/logs
+
+  # https://hub.docker.com/r/provectuslabs/kafka-ui
+#  kafka_ui_service:
+#    image: provectuslabs/kafka-ui:v0.7.2
+#    container_name: kafka_ui_container
+#    ports:
+#      - "8080:8080"
+#    environment:
+#      KAFKA_CLUSTERS_0_NAME: local_cl
+#      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka_service:9092
+
+  # https://hub.docker.com/_/redis
+  #spring.data.redis.host=localhost
+  #spring.data.redis.port=6379
+  redis_service:
+    image: redis:8
+    container_name: redis_container
+    ports:
+      - "6379:6379"
+
+  # https://hub.docker.com/r/redis/redisinsight
+  #http://localhost:5540
+#  redisinsight_ui_service:
+#    image: redis/redisinsight:3.4
+#    container_name: redisinsight_ui_container
+#    ports:
+#      - "5540:5540"
+#    environment:
+#      RI_REDIS_HOST: redis_service
+#      RI_REDIS_PORT: 6379
+
+  # https://hub.docker.com/_/mongo?xk=ShowRecommendedBadge&xt=Disabled
+  mongodb_service:
+    image: mongo:8
+    container_name: mongodb_container
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mdbusr
+      MONGO_INITDB_ROOT_PASSWORD: mdbpswd
+#      MONGO_INITDB_DATABASE: myTestDB
+    volumes:
+      - mdb-data:/data/db
+      - mdb-config:/data/configdb
+
+  # https://hub.docker.com/_/mongo-express?xk=ShowRecommendedBadge&xt=Disabled
+#  mongo-express_ui_service:
+#    image: mongo-express
+#    container_name: mongo-express_ui_container
+#    restart: unless-stopped
+#    ports:
+#      - "8085:8081"
+#    environment:
+      #ME_CONFIG_MONGODB_ADMINUSERNAME: mdbusr
+      #ME_CONFIG_MONGODB_ADMINPASSWORD: mdbpswd
+#      ME_CONFIG_MONGODB_URL: mongodb://mdbusr:mdbpswd@mongodb_service:27017/?authSource=admin
+#      ME_CONFIG_BASICAUTH: false
+      #ME_CONFIG_BASICAUTH_USERNAME: '' # login для входа в ui
+      #ME_CONFIG_BASICAUTH_PASSWORD: '' # password для входа в ui
+#    depends_on:
+#      - mongodb_service
+
+volumes:
+  pstg-data:
+  kfk-data:
+  mdb-data:
+  mdb-config:

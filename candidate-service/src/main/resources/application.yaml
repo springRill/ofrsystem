@@ -1,0 +1,33 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: candidate-service
+
+####################################################
+  datasource:
+    url: jdbc:postgresql://localhost:5432/pstg_ofrs
+    username: pstgusr
+    password: pstgpswd
+  jpa:
+    show-sql: true
+    hibernate:
+      ddl-auto: update
+#      ddl-auto: none          #Ничего не делает
+#      ddl-auto: create        #Создаёт таблицы каждый раз с нуля (удаляет старые данные!)
+#      ddl-auto: create-drop   #Создаёт при старте, удаляет при завершении
+#      ddl-auto: update        #Создаёт недостающие таблицы и колонки, не удаляя данные
+#      ddl-auto: validate      #Проверяет соответствие между сущностями и таблицами, но не изменяет БД
+    properties:
+      hibernate:
+        default_schema: candidate
+        hbm2ddl.create_namespaces: true  #создаёт схему
+
+####################################################
+  kafka:
+    bootstrap-servers: localhost:29092
+    producer:
+      retries: 5
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer

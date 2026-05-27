@@ -1,0 +1,24 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: offer-service
+  mongodb:
+    uri: mongodb://mdbusr:mdbpswd@localhost:27017/myTestDB?authSource=admin
+
+####################################################
+  kafka:
+#    bootstrap-servers: localhost:9092
+    bootstrap-servers: localhost:29092
+
+    consumer:
+      group-id: calculation-group
+      auto-offset-reset: earliest
+#      auto-offset-reset: latest
+
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+
+      properties:
+        spring.json.trusted.packages: com.ofrsystem.event

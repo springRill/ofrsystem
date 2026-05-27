@@ -1,0 +1,27 @@
+# Salary=Base(Level)*(1+k_exp*Years)+k_curr*CurrentSalary
+# candidate_skill
+# candidate_years_experience
+# candidate_current_salary
+calculation:
+  coefficients:
+    # coefficient_grade_base - базовая ставка по грейду
+    coefficient_grade_base:
+      JUNIOR: 80 000
+      MIDDLE: 180 000
+      SENIOR: 320 000
+    # coefficient_year_experience - коэффициент роста за год опыта (например 0.05 = +5%)
+    coefficient_year_experience: 0.05
+    # coefficient_current_salary - коэффициент влияния текущей зарплаты (например 0.3–0.5)
+    coefficient_current_salary: 0.4
+  cached_calculations:
+    - name: skill_factor
+      key: "#candidate_skill"
+      calculation: "#coefficient_grade_base[#candidate_skill]"
+    - name: experience_factor
+      key: "#candidate_years_experience"
+      calculation: "1 + #coefficient_year_experience * #candidate_years_experience"
+    - name: skill_experience_factor
+      key: "#candidate_skill + '_' + #candidate_years_experience"
+      calculation: "#skill_factor * #experience_factor"
+  formula: "#skill_experience_factor + #coefficient_current_salary * #candidate_current_salary"
+
