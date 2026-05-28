@@ -1,3 +1,8 @@
+logging:
+  level:
+    root: INFO
+    com.ofrsystem: DEBUG
+
 spring:
   application:
     name: calculation-service
@@ -5,6 +10,7 @@ spring:
     type: redis
   config:
     import: calculation.yaml
+
 ####################################################
   data:
     redis:
@@ -19,8 +25,8 @@ spring:
 
     consumer:
       group-id: candidate-group
-      auto-offset-reset: earliest
-#      auto-offset-reset: latest
+#      auto-offset-reset: earliest
+      auto-offset-reset: latest
 
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer

@@ -4,6 +4,7 @@ import com.ofrsystem.candidate.dto.CandidateRequest;
 import com.ofrsystem.candidate.dto.CandidateResponse;
 import com.ofrsystem.candidate.service.CandidateService;
 import jakarta.validation.Valid;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Objects;
 
+@Slf4j
 @RestController
 @RequestMapping("api/v1/candidate")
 public class CandidateController {
@@ -24,7 +26,7 @@ public class CandidateController {
 
     @PostMapping("/process")
     public ResponseEntity<CandidateResponse> processCandidate(@Valid @RequestBody CandidateRequest candidateRequest) {
-        System.out.println("process: " + candidateRequest);
+        log.info("receive candidateRequest: {}", candidateRequest);
         CandidateResponse candidateResponse = candidateService.processCandidate(candidateRequest);
         ResponseEntity<CandidateResponse> responseEntity = ResponseEntity
                 .status(Objects.isNull(candidateRequest.id()) ? HttpStatus.CREATED : HttpStatus.OK)

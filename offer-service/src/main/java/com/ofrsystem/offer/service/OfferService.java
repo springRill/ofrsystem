@@ -6,10 +6,12 @@ import com.ofrsystem.offer.document.OfferHistoryDocument;
 import com.ofrsystem.offer.mapper.OfferMapper;
 import com.ofrsystem.offer.repository.OfferHistoryRepository;
 import com.ofrsystem.offer.repository.OfferRepository;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
 
+@Slf4j
 @Service
 public class OfferService {
 
@@ -47,16 +49,20 @@ public class OfferService {
                     newOfferDocument.setDocId(currentOfferDocument.getDocId());
                 });
         offerRepository.save(newOfferDocument);
+        log.info("save offer to db: {}", newOfferDocument);
         OfferHistoryDocument offerHistoryDocument = offerMapper.toOfferHistoryDocument(newOfferDocument);
         offerHistoryRepository.save(offerHistoryDocument);
+        log.info("save offer to history db: {}", offerHistoryDocument);
         return newOfferDocument;
     }
 
     public OfferDocument getOffer(Long candidateId) {
+        log.info("get offer from db: {}", candidateId);
         return offerRepository.findByCandidateId(candidateId).orElseThrow();
     }
 
     public List<OfferHistoryDocument> getOfferHistory(Long candidateId) {
+        log.info("get offer history from db: {}", candidateId);
         return offerHistoryRepository.findBySnapshotCandidateId(candidateId);
     }
 

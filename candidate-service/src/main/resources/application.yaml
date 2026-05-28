@@ -1,6 +1,11 @@
 server:
   port: 8081
 
+logging:
+  level:
+    root: INFO
+    com.ofrsystem: DEBUG
+
 spring:
   application:
     name: candidate-service
@@ -11,7 +16,7 @@ spring:
     username: pstgusr
     password: pstgpswd
   jpa:
-    show-sql: true
+#    show-sql: true
     hibernate:
       ddl-auto: update
 #      ddl-auto: none          #Ничего не делает

@@ -1,6 +1,11 @@
 server:
   port: 8082
 
+logging:
+  level:
+    root: INFO
+    com.ofrsystem: DEBUG
+
 spring:
   application:
     name: offer-service
@@ -14,8 +19,8 @@ spring:
 
     consumer:
       group-id: calculation-group
-      auto-offset-reset: earliest
-#      auto-offset-reset: latest
+#      auto-offset-reset: earliest
+      auto-offset-reset: latest
 
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
       value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer

@@ -20,7 +20,7 @@ public class CalculationService {
         this.calculationProperties = calculationProperties;
     }
 
-    public Double calculate(Candidate candidate) {
+    public Integer calculate(Candidate candidate) {
         try {
             StandardEvaluationContext context = new StandardEvaluationContext();
 
@@ -34,8 +34,9 @@ public class CalculationService {
             addCachedCalculationsContext(context);
 
             ExpressionParser parser = new SpelExpressionParser();
-            Double sum = parser.parseExpression(calculationProperties.getFormula()).getValue(context, Double.class);
-            return sum;
+            Double offerSalary = parser.parseExpression(calculationProperties.getFormula()).getValue(context, Double.class);
+            Integer roundedOfferSalary = (int) (Math.round(offerSalary / 10000.0) * 10000);
+            return roundedOfferSalary;
         } catch (Exception e) {
             System.out.println(e);
         }
