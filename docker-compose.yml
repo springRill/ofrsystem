@@ -51,14 +51,14 @@ services:
       - kfk-data:/opt/kafka/logs
 
   # https://hub.docker.com/r/provectuslabs/kafka-ui
-#  kafka_ui_service:
-#    image: provectuslabs/kafka-ui:v0.7.2
-#    container_name: kafka_ui_container
-#    ports:
-#      - "8080:8080"
-#    environment:
-#      KAFKA_CLUSTERS_0_NAME: local_cl
-#      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka_service:9092
+  kafka_ui_service:
+    image: provectuslabs/kafka-ui:v0.7.2
+    container_name: kafka_ui_container
+    ports:
+      - "8080:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local_cl
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka_service:9092
 
   # https://hub.docker.com/_/redis
   #spring.data.redis.host=localhost

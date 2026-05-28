@@ -13,6 +13,7 @@ public interface CandidateMapper {
 
     Candidate toCandidate(CandidateEvent candidateEvent);
 
+/*
     @Mapping(source = "candidate.id", target = "candidateId")
     @Mapping(source = "candidate.name", target = "candidateName")
     @Mapping(source = "candidate.skill", target = "candidateSkill")
@@ -20,5 +21,14 @@ public interface CandidateMapper {
     @Mapping(source = "candidate.currentSalary", target = "candidateCurrentSalary")
     @Mapping(source = "offerSalary", target = "candidateOfferSalary")
     CalculationEvent toOfferCalculationEvent(Candidate candidate, Integer offerSalary);
+*/
+
+    @Mapping(source = "candidate.id", target = "candidateEvent.id")
+    @Mapping(source = "candidate.name", target = "candidateEvent.name")
+    @Mapping(source = "candidate.skill", target = "candidateEvent.skill")
+    @Mapping(source = "candidate.yearsExperience", target = "candidateEvent.yearsExperience")
+    @Mapping(source = "candidate.currentSalary", target = "candidateEvent.currentSalary")
+    @Mapping(source = "offerSalary", target = "offerSalary")
+    CalculationEvent toCalculationEvent(Candidate candidate, Integer offerSalary);
 
 }

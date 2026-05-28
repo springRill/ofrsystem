@@ -1,5 +1,5 @@
 rootProject.name = "ofrsystem"
+include("kafka-events")
 include("candidate-service")
 include("calculation-service")
-include("kafka-events")
 include("offer-service")

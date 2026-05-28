@@ -29,8 +29,7 @@ public class CandidateConsumer {
     public void consumeCandidate(CandidateEvent candidateEvent) {
         Candidate candidate = candidateMapper.toCandidate(candidateEvent);
         Integer offerSalary = calculationService.calculate(candidate).intValue();
-        CalculationEvent calculationEvent = candidateMapper.toOfferCalculationEvent(candidate, offerSalary);
+        CalculationEvent calculationEvent = candidateMapper.toCalculationEvent(candidate, offerSalary);
         calculationProducer.produceCalculationEvent(calculationEvent);
-        System.out.println("--------------" + calculationEvent);
     }
 }

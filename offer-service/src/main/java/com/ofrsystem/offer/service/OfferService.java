@@ -24,6 +24,8 @@ public class OfferService {
         this.offerMapper = offerMapper;
     }
 
+/*
+    //пишем документ в историю когда offer не актуален
     public OfferDocument saveOffer(CalculationEvent calculationEvent) {
         OfferDocument newOfferDocument = offerMapper.toOfferDocument(calculationEvent);
         offerRepository.findByCandidateId(newOfferDocument.getCandidateId())
@@ -33,6 +35,20 @@ public class OfferService {
                     newOfferDocument.setDocId(currentOfferDocument.getDocId());
                 });
         offerRepository.save(newOfferDocument);
+        return newOfferDocument;
+    }
+*/
+
+    //пишем offer в историю сразу
+    public OfferDocument saveOffer(CalculationEvent calculationEvent) {
+        OfferDocument newOfferDocument = offerMapper.toOfferDocument(calculationEvent);
+        offerRepository.findByCandidateId(newOfferDocument.getCandidate().getId())
+                .ifPresent(currentOfferDocument -> {
+                    newOfferDocument.setDocId(currentOfferDocument.getDocId());
+                });
+        offerRepository.save(newOfferDocument);
+        OfferHistoryDocument offerHistoryDocument = offerMapper.toOfferHistoryDocument(newOfferDocument);
+        offerHistoryRepository.save(offerHistoryDocument);
         return newOfferDocument;
     }
 

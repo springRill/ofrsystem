@@ -14,12 +14,18 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface OfferMapper {
 
+    @Mapping(source = "candidateEvent", target = "candidate")
     OfferDocument toOfferDocument(CalculationEvent calculationEvent);
 
     @Mapping(source = "offerDocument", target = "snapshot")
     @Mapping(target = "changedAt", expression = "java(new java.util.Date())")
     OfferHistoryDocument toOfferHistoryDocument(OfferDocument offerDocument);
 
+    @Mapping(source = "candidate.name", target = "name")
+    @Mapping(source = "candidate.skill", target = "skill")
+    @Mapping(source = "candidate.yearsExperience", target = "yearsExperience")
+    @Mapping(source = "candidate.currentSalary", target = "currentSalary")
+    @Mapping(source = "offerSalary", target = "offerSalary")
     OfferResponse toOfferResponse(OfferDocument offerDocument);
 
     List<OfferHistoryResponse> toOfferHistoryResponse(List<OfferHistoryDocument> offerHistoryDocument);

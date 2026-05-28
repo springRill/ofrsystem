@@ -5,7 +5,7 @@ spring:
   application:
     name: offer-service
   mongodb:
-    uri: mongodb://mdbusr:mdbpswd@localhost:27017/myTestDB?authSource=admin
+    uri: mongodb://mdbusr:mdbpswd@localhost:27017/offer_db?authSource=admin
 
 ####################################################
   kafka:
