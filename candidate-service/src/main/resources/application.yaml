@@ -12,7 +12,8 @@ spring:
 
 ####################################################
   datasource:
-    url: jdbc:postgresql://localhost:5432/pstg_ofrs
+    url: ${PSTGUSR_URL:jdbc:postgresql://localhost:5432/pstg_ofrs}
+    #url: jdbc:postgresql://localhost:5432/pstg_ofrs
     username: pstgusr
     password: pstgpswd
   jpa:
@@ -31,7 +32,8 @@ spring:
 
 ####################################################
   kafka:
-    bootstrap-servers: localhost:29092
+    bootstrap-servers: ${KFK_URL:localhost:29092}
+    #bootstrap-servers: localhost:29092
     producer:
       retries: 5
       key-serializer: org.apache.kafka.common.serialization.StringSerializer

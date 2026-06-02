@@ -1,10 +1,47 @@
-
 services:
+  candidate_service:
+    build:
+      context: ./candidate-service
+      dockerfile: Dockerfile
+    container_name: candidate-service_container
+    ports:
+      - "8081:8081"
+    environment:
+      PSTGUSR_URL: jdbc:postgresql://postgres_service:5432/pstg_ofrs
+      KFK_URL: kafka_service:9092
+    depends_on:
+      - postgres_service
+      - kafka_service
+
+  calculation-service:
+    build:
+      context: ./calculation-service
+      dockerfile: Dockerfile
+    container_name: calculation-service_container
+    environment:
+      RDS_HOST: redis_service
+      KFK_URL: kafka_service:9092
+    depends_on:
+      - redis_service
+      - kafka_service
+
+  offer-service:
+    build:
+      context: ./offer-service
+      dockerfile: Dockerfile
+    container_name: offer-service_container
+    ports:
+      - "8082:8082"
+    environment:
+      MNG_URL: mongodb://mdbusr:mdbpswd@mongodb_service:27017/offer_db?authSource=admin
+      KFK_URL: kafka_service:9092
+    depends_on:
+      - kafka_service
+      - mongodb_service
 
   # https://hub.docker.com/_/postgres
   postgres_service:
-    image: postgres:18.4
-    restart: always
+    image: postgres:18-alpine3.23
     container_name: postgres_container
     ports:
       - "5432:5432"
@@ -51,34 +88,41 @@ services:
       - kfk-data:/opt/kafka/logs
 
   # https://hub.docker.com/r/provectuslabs/kafka-ui
+  # http://localhost:8080
   kafka_ui_service:
     image: provectuslabs/kafka-ui:v0.7.2
     container_name: kafka_ui_container
+    profiles:
+      - dev
     ports:
       - "8080:8080"
     environment:
       KAFKA_CLUSTERS_0_NAME: local_cl
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka_service:9092
+    depends_on:
+      - kafka_service
 
   # https://hub.docker.com/_/redis
-  #spring.data.redis.host=localhost
-  #spring.data.redis.port=6379
   redis_service:
-    image: redis:8
+    image: redis:8-alpine3.23
     container_name: redis_container
     ports:
       - "6379:6379"
 
   # https://hub.docker.com/r/redis/redisinsight
-  #http://localhost:5540
-#  redisinsight_ui_service:
-#    image: redis/redisinsight:3.4
-#    container_name: redisinsight_ui_container
-#    ports:
-#      - "5540:5540"
-#    environment:
-#      RI_REDIS_HOST: redis_service
-#      RI_REDIS_PORT: 6379
+  # http://localhost:5540
+  redisinsight_ui_service:
+    image: redis/redisinsight:3.4
+    profiles:
+      - dev
+    container_name: redisinsight_ui_container
+    ports:
+      - "5540:5540"
+    environment:
+      RI_REDIS_HOST: redis_service
+      RI_REDIS_PORT: 6379
+    depends_on:
+      - redis_service
 
   # https://hub.docker.com/_/mongo?xk=ShowRecommendedBadge&xt=Disabled
   mongodb_service:
@@ -93,23 +137,6 @@ services:
     volumes:
       - mdb-data:/data/db
       - mdb-config:/data/configdb
-
-  # https://hub.docker.com/_/mongo-express?xk=ShowRecommendedBadge&xt=Disabled
-#  mongo-express_ui_service:
-#    image: mongo-express
-#    container_name: mongo-express_ui_container
-#    restart: unless-stopped
-#    ports:
-#      - "8085:8081"
-#    environment:
-      #ME_CONFIG_MONGODB_ADMINUSERNAME: mdbusr
-      #ME_CONFIG_MONGODB_ADMINPASSWORD: mdbpswd
-#      ME_CONFIG_MONGODB_URL: mongodb://mdbusr:mdbpswd@mongodb_service:27017/?authSource=admin
-#      ME_CONFIG_BASICAUTH: false
-      #ME_CONFIG_BASICAUTH_USERNAME: '' # login для входа в ui
-      #ME_CONFIG_BASICAUTH_PASSWORD: '' # password для входа в ui
-#    depends_on:
-#      - mongodb_service
 
 volumes:
   pstg-data:

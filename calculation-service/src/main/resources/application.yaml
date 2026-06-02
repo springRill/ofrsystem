@@ -14,14 +14,12 @@ spring:
 ####################################################
   data:
     redis:
-      host: localhost
+      host: ${RDS_HOST:localhost}
       port: 6379
-#      password: secret123
 
 ####################################################
   kafka:
-#    bootstrap-servers: localhost:9092
-    bootstrap-servers: localhost:29092
+    bootstrap-servers: ${KFK_URL:localhost:29092}
 
     consumer:
       group-id: candidate-group
